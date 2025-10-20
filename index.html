@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F1 Broadcast Center | Live Timing</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* F1.com Inspired Aesthetic */
+        :root {
+            --f1-black: #15151E;
+            --f1-red: #E10600;
+            --f1-white: #FFFFFF;
+            --f1-grey: #1E1E28;
+            --f1-light-grey: #2a2a35;
+        }
+
+        body {
+            background-color: var(--f1-black);
+            color: var(--f1-white);
+            font-family: 'Inter', Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .f1-header {
+            background: linear-gradient(180deg, #0f0f13 0%, #15151E 100%);
+            border-bottom: 3px solid var(--f1-red);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+        }
+
+        .f1-logo {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--f1-red);
+            letter-spacing: -1px;
+        }
+
+        .nav-link {
+            transition: color 0.2s;
+        }
+        .nav-link:hover {
+            color: var(--f1-red);
+        }
+
+        .dashboard-card {
+            background-color: var(--f1-grey);
+            border-radius: 0.75rem;
+            border: 2px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+            transition: box-shadow 0.3s;
+        }
+        
+        /* Video wrapper styling */
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+            height: 0;
+            overflow: hidden;
+            border-radius: 0.75rem;
+        }
+
+        /* The actual player container */
+        .yt-iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+    <header class="f1-header fixed w-full top-0 z-50">
+        <div class="max-w-7xl mx-auto flex justify-between items-center px-6 py-4">
+            <div class="flex items-center space-x-6">
+                <span class="f1-logo">F1</span>
+                <span class="text-white/80 font-medium tracking-wider">LIVE TIMING & BROADCAST</span>
+                <nav class="hidden md:flex space-x-6 text-sm text-white/60">
+                    <a href="#" class="nav-link">Schedule</a>
+                    <a href="#" class="nav-link">Results</a>
+                    <a href="#" class="nav-link">Teams</a>
+                    <a href="#" class="nav-link f1-logo">F1 TV</a>
+                </nav>
+            </div>
+            <!-- Top Right Button - Uses the same trigger -->
+            <button id="watch-now" class="bg-red-600 hover:bg-red-700 px-5 py-2 rounded-full font-bold shadow-lg text-white transition-all duration-300 transform hover:scale-105" onclick="MapsTo('stream'); loadVideo(DEFAULT_VIDEO_ID)">WATCH LIVE NOW</button>
+        </div>
+    </header>
+
+    <main class="pt-24 max-w-7xl mx-auto px-6 flex-grow w-full">
+        <!-- Home -->
+        <section id="home-view" class="grid md:grid-cols-3 gap-8 mb-12">
+            <div class="md:col-span-2 dashboard-card p-8">
+                <!-- Updated Title and Content -->
+                <h2 class="text-3xl font-bold mb-4">Live Race Broadcast: <span class="text-red-600">The 2025 Grand Prix</span></h2>
+                <p class="text-white/70 mb-6 text-lg">Tune in for high-octane action and live timing data. Click the button below to join the race feed!</p>
+                <!-- Image placeholder updated -->
+                <img src="https://placehold.co/1000x400/1E1E28/E10600?text=2025+LIVE+RACE+FEED+STANDBY" alt="F1 Track" class="w-full rounded-lg mb-6 shadow-xl border-t border-red-600/50">
+                <button class="bg-red-600 hover:bg-red-700 px-8 py-4 rounded-full text-xl font-bold shadow-2xl transition-all duration-300 transform hover:scale-105" onclick="MapsTo('stream'); loadVideo(DEFAULT_VIDEO_ID)">GO LIVE (NEW FEED)</button>
+            </div>
+            <aside class="dashboard-card p-8">
+                <h3 class="text-xl font-bold mb-4 border-b pb-2">Team Standings 2025</h3>
+                <ul class="space-y-4 text-white/90 text-lg">
+                    <li class="flex justify-between p-2 rounded-md bg-red-600/30">
+                        <span class="font-bold">1. Red Bull Racing</span><span class="font-mono text-yellow-400">553 pts</span>
+                    </li>
+                    <li class="flex justify-between p-2 rounded-md bg-gray-700/30">
+                        <span class="font-bold">2. Mercedes</span><span class="font-mono">397 pts</span>
+                    </li>
+                    <li class="flex justify-between p-2 rounded-md bg-red-500/30">
+                        <span class="font-bold">3. Ferrari</span><span class="font-mono">312 pts</span>
+                    </li>
+                    <li class="flex justify-between p-2 rounded-md bg-orange-600/30">
+                        <span class="font-bold">4. McLaren</span><span class="font-mono">288 pts</span>
+                    </li>
+                </ul>
+            </aside>
+        </section>
+
+        <!-- Stream -->
+        <section id="stream-view" class="hidden relative pt-4 pb-12">
+            <!-- Updated Stream View Title -->
+            <h2 class="text-2xl font-bold mb-4 text-red-600">LIVE FEED: Grand Prix Race Broadcast (Source: F1 Troll Channel)</h2>
+            <div id="stream-wrapper" class="video-wrapper dashboard-card">
+                <!-- YouTube iframe will be injected here -->
+            </div>
+            
+            <div class="flex justify-between items-center bg-gray-900 px-4 py-2 rounded-b-lg text-sm font-mono mt-2">
+                <span class="text-green-400 font-bold">THE RACE | ANALYSYS</span>
+                <span class="text-white">F1 HISTORY</span>
+                <span class="text-yellow-400">NON-OFFICIAL FEED</span>
+            </div>
+
+            <!-- New Autoplay Unmute Prompt -->
+            <div class="mt-4 p-3 bg-yellow-900/40 text-yellow-300 rounded-lg text-center font-semibold">
+                🔔 **IMPORTANT:** The video is Autoplaying silently! Please click the **Volume Icon** on the video player to unmute.
+            </div>
+
+            <button class="mt-6 bg-gray-700 hover:bg-gray-600 px-6 py-3 rounded-full font-bold transition-colors" onclick="MapsTo('home')">
+                ← Back to Dashboard
+            </button>
+        </section>
+    </main>
+
+    <script>
+        // --- GLOBAL STATE & YOUTUBE CONTROL ---
+        // Using the new reliable troll video ID: "You just got rickrolled"
+        const DEFAULT_VIDEO_ID = 'i3EFT4SZPo0'; 
+
+        function MapsTo(view) {
+            const home = document.getElementById('home-view');
+            const stream = document.getElementById('stream-view');
+            const streamWrapper = document.getElementById('stream-wrapper');
+
+            if (view === 'stream') {
+                home.classList.add('hidden');
+                stream.classList.remove('hidden');
+                
+            } else { // Navigating to home
+                stream.classList.add('hidden');
+                home.classList.remove('hidden');
+                
+                // CRITICAL: Clear the iframe when leaving the page to stop playback
+                streamWrapper.innerHTML = '';
+            }
+        }
+
+        // SIMPLIFIED, DIRECT INJECTION LOGIC WITH REFERRER POLICY AND MUTE=1
+        function loadVideo(videoId) {
+            const streamWrapper = document.getElementById('stream-wrapper');
+            
+            // 1. Clear any existing content to ensure a clean load
+            streamWrapper.innerHTML = '';
+            
+            // 2. Construct the direct iframe embed URL
+            // CRITICAL FIX: Added '&mute=1' to force silent autoplay
+            const embedUrl = `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&controls=1&rel=0&modestbranding=1&enablejsapi=0`;
+            
+            // 3. Create and inject the iframe element
+            const iframe = document.createElement('iframe');
+            iframe.className = 'yt-iframe';
+            iframe.src = embedUrl;
+            
+            // Applying the full set of permissions
+            iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'); 
+            iframe.setAttribute('allowfullscreen', 'true');
+            iframe.setAttribute('frameborder', '0');
+            iframe.setAttribute('title', 'YouTube video player');
+            iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin'); 
+
+            streamWrapper.appendChild(iframe);
+        }
+        
+        // Initialize to home view
+        window.onload = () => {
+            // Ensure initial view is home
+            document.getElementById('stream-view').classList.add('hidden');
+            document.getElementById('home-view').classList.remove('hidden');
+        };
+    </script>
+</body>
+</html>
